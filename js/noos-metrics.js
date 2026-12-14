@@ -12,14 +12,19 @@
   // Only public campaign codes cross origins, never an installation identifier.
   const params = new URLSearchParams(location.search);
   const variant = params.get("utm_content") || "";
-  const valid = params.get("utm_source") === "linkedin" &&
+  const syn = params.get("utm_campaign") === "ctfl_fundamentos" &&
+    /^(desafio|explicacao)_ctfl_(00001|00006|00010|00019)$/.test(variant);
+  const ran = params.get("utm_campaign") === "az900_fundamentos" &&
+    /^(desafio|explicacao)_(00001|00087|00101|00215)$/.test(variant);
+  const product = syn ? "synapse" : "ranvier";
+  const appOrigin = syn ? "https://ctfl-app.vercel.app" : "https://ranvier-seven.vercel.app";
+  const prefix = syn ? "SYN-CTFL-" : "RAN-AZ900-";
+  const valid = (syn || ran) && params.get("utm_source") === "linkedin" &&
     params.get("utm_medium") === "organic_social" &&
-    params.get("utm_campaign") === "az900_fundamentos" &&
-    /^(desafio|explicacao)_(00001|00087|00101|00215)$/.test(variant) &&
     ["utm_source","utm_medium","utm_campaign","utm_content"].every(k => params.getAll(k).length === 1) &&
-    (app === "ranvier" || (app === "hub" && location.pathname.endsWith("/q/RAN-AZ900-"+variant.slice(-5)+"/")));
-  if (valid && app === "hub") {
-    for (const a of document.querySelectorAll('a[href^="https://ranvier-seven.vercel.app/"]')) {
+    app === "hub" && location.pathname.endsWith("/q/"+prefix+variant.slice(-5)+"/");
+  if (valid) {
+    for (const a of document.querySelectorAll('a[href^="'+appOrigin+'/"]')) {
       const destination = new URL(a.href);
       for (const k of ["utm_source","utm_medium","utm_campaign","utm_content"]) {
         destination.searchParams.set(k, params.get(k));
@@ -98,7 +103,7 @@
       if (!s || s.erase) return;
       const e = { type, id: uuid(), at: Date.now() };
       if (app === "hub") {
-        if (valid && (type === "open" || detail.target === "ranvier")) e.campaign = variant;
+        if (valid && (type === "open" || detail.target === product)) e.campaign = variant;
       } else if (type === "open" && valid && !s.originSet && !s.first) {
         s.campaign = variant;
         s.acquired = e.at;
