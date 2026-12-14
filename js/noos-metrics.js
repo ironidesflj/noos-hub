@@ -9,6 +9,24 @@
   window.__noosMetrics = true;
   const key = "noos.metrics.v1",
     url = "https://cortex.noos.study/events";
+  // Only public campaign codes cross origins, never an installation identifier.
+  const params = new URLSearchParams(location.search);
+  const variant = params.get("utm_content") || "";
+  const valid = params.get("utm_source") === "linkedin" &&
+    params.get("utm_medium") === "organic_social" &&
+    params.get("utm_campaign") === "az900_fundamentos" &&
+    /^(desafio|explicacao)_(00001|00087|00101|00215)$/.test(variant) &&
+    ["utm_source","utm_medium","utm_campaign","utm_content"].every(k => params.getAll(k).length === 1) &&
+    (app === "ranvier" || (app === "hub" && location.pathname.endsWith("/q/RAN-AZ900-"+variant.slice(-5)+"/")));
+  if (valid && app === "hub") {
+    for (const a of document.querySelectorAll('a[href^="https://ranvier-seven.vercel.app/"]')) {
+      const destination = new URL(a.href);
+      for (const k of ["utm_source","utm_medium","utm_campaign","utm_content"]) {
+        destination.searchParams.set(k, params.get(k));
+      }
+      a.href = destination.href;
+    }
+  }
   const read = () => {
     try {
       return JSON.parse(localStorage.getItem(key) || "null");
@@ -79,6 +97,14 @@
       const s = read();
       if (!s || s.erase) return;
       const e = { type, id: uuid(), at: Date.now() };
+      if (app === "hub") {
+        if (valid && (type === "open" || detail.target === "ranvier")) e.campaign = variant;
+      } else if (type === "open" && valid && !s.originSet && !s.first) {
+        s.campaign = variant;
+        s.acquired = e.at;
+      }
+      if (type === "open") s.originSet = true;
+      if (s.campaign && e.at - s.acquired < 35 * 86400000) e.campaign = s.campaign;
       if (type === "answer") {
         if (!detail.q) return;
         e.q = detail.q;
