@@ -206,8 +206,7 @@ for (const dir of ['pt/q', 'en/q', 'q']) {
   await rm(path.join(OUT_DIR, dir), { recursive: true, force: true });
 }
 
-const ogDescription = (statement) =>
-  escapeHtml(`${statement.replace(/\s+/g, ' ').trim().slice(0, 197)}…`);
+import { metadata } from './lib/question-meta.mjs';
 
 const refBlock = (reference, lang) => {
   if (!reference) return '';
@@ -964,6 +963,7 @@ const langNote = (recordLang, pageLang) => {
 };
 
 const commonMap = (q, lang) => {
+  const meta = metadata(q.record, lang);
   const r = q.record;
   const entry = discussionFor(q.prefix).byId.get(r.id) ?? null;
   return {
@@ -1008,7 +1008,8 @@ const commonMap = (q, lang) => {
     SYSTEM_VERSION: escapeHtml(registry.version),
     BUILD_DATE: lang === 'pt' ? `build ${BUILD_PT}` : `build ${BUILD_EN}`,
     CANONICAL_URL: `https://noos.study/${lang}/q/${r.id}/`,
-    OG_DESCRIPTION: ogDescription(r.snapshot.statement),
+    PAGE_TITLE: escapeHtml(meta.title),
+    OG_DESCRIPTION: escapeHtml(meta.description),
     APP_URL_BLOCK: ctaBlock(q.ns, lang),
   };
 };
