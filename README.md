@@ -27,3 +27,5 @@ python3 -m http.server 8000
 Abra `http://localhost:8000/`. O CI também verifica integridade PT/EN, placeholders, referências locais e a sincronia do registro (`sdd-lint`).
 
 Consulte [DEPLOY.md](DEPLOY.md) para o fluxo de publicação. O conteúdo e o código seguem as condições em [LICENSE.md](LICENSE.md).
+
+Métricas próprias opcionais no rodapé PT e EN. Desativadas por padrão, podem ser removidas no mesmo controle. Cada app exige autorização separada.
