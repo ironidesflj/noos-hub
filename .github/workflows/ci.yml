@@ -31,6 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Testes do monitor
+        run: python3 -B -m unittest discover -s .github/monitor
+
       - name: Paridade de âncoras e seções (PT ↔ EN)
         run: |
           diff <(grep -oE 'id="[a-zA-Z-]+"' pt/index.html | sort) \

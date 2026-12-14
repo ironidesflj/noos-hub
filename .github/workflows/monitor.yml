@@ -17,38 +17,16 @@ jobs:
     name: Disponibilidade (hub + apps)
     runs-on: ubuntu-latest
     steps:
-      - name: Checar endpoints
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checar endpoints e catálogo publicado
         id: check
-        shell: bash
-        run: |
-          set -u
-          fail=0
-          check() {
-            code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "$1")
-            echo "$2: HTTP $code (esperado $3)"
-            [ "$code" = "$3" ] || fail=1
-          }
-          check https://noos.study/noos.registry.json registry 200
-          check https://noos.study/pt/q/RAN-DBDEA-00001/ pagina-ran-pt 200
-          check https://noos.study/pt/q/SYN-CTFL-00001/ pagina-syn-pt 200
-          check https://noos.study/pt/q/RAN-DBDEA-99999/ pagina-inexistente 404
-          check https://ctfl-app.vercel.app/ synapse 200
-          check https://ctfl-app.vercel.app/manifest.jsonl manifest-synapse 200
-          check https://ranvier-seven.vercel.app/ ranvier 200
-          check https://ranvier-seven.vercel.app/api/health health-ranvier 200
-
-          locs=$(curl -s -m 20 https://noos.study/sitemap.xml | grep -c '<loc>')
-          echo "sitemap: $locs locs (esperado 733)"
-          [ "$locs" -eq 733 ] || fail=1
-
-          syn=$(curl -s -m 20 https://ctfl-app.vercel.app/manifest.jsonl | wc -l | tr -d ' ')
-          echo "manifesto SYN: $syn linhas (esperado 431)"
-          [ "$syn" = "431" ] || fail=1
-
-          echo "fail=$fail" >> "$GITHUB_OUTPUT"
+        continue-on-error: true
+        run: python3 .github/monitor/check.py
 
       - name: Abrir ou atualizar alerta
-        if: steps.check.outputs.fail == '1'
+        if: steps.check.outcome == 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -60,12 +38,16 @@ jobs:
           fi
 
       - name: Fechar alerta quando tudo voltar
-        if: steps.check.outputs.fail == '0'
+        if: steps.check.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Monitor: falha de disponibilidade in:title' --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
-            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Disponibilidade restabelecida em $(date -u +%FT%TZ). Fechando."
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "Verificações aprovadas em $(date -u +%FT%TZ). Fechando."
             gh issue close "$existing" --repo "$GITHUB_REPOSITORY"
           fi
+
+      - name: Propagar falha após registrar alerta
+        if: always() && steps.check.outcome == 'failure'
+        run: exit 1
