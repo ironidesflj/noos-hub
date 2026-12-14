@@ -11,24 +11,40 @@
     url = "https://cortex.noos.study/events";
   // Only public campaign codes cross origins, never an installation identifier.
   const params = new URLSearchParams(location.search);
-  const variant = params.get("utm_content") || "";
+  const source = params.get("utm_source");
+  const content = params.get("utm_content") || "";
+  const formats = new Map([
+    ["linkedin", ["organic_social", "texto"]],
+    ["instagram", ["organic_social", "carrossel", "quiz"]],
+    ["reddit", ["organic_social", "texto"]],
+    ["youtube", ["video", "video"]],
+    ["tiktok", ["video", "video"]],
+    ["telegram", ["messaging", "quiz", "texto"]],
+    ["newsletter", ["email", "email"]],
+    ["google", ["referral", "pagina"]],
+  ]);
+  const [medium, ...allowed] = formats.get(source) || [];
+  const legacy = source === "linkedin";
+  const match = legacy ? null : /^v2_([a-z]+)_(.+)$/.exec(content);
+  const topic = legacy ? content : match && allowed.includes(match[1]) ? match[2] : "";
+  const variant = legacy ? content : source + "_" + content;
+  const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+  const tagged = medium && params.get("utm_medium") === medium &&
+    keys.every((k) => params.getAll(k).length === 1);
   const syn = params.get("utm_campaign") === "ctfl_fundamentos" &&
-    /^(desafio|explicacao)_ctfl_(00001|00006|00010|00019)$/.test(variant);
+    /^(desafio|explicacao)_ctfl_(00001|00006|00010|00019)$/.test(topic);
   const ran = params.get("utm_campaign") === "az900_fundamentos" &&
-    /^(desafio|explicacao)_(00001|00087|00101|00215)$/.test(variant);
+    /^(desafio|explicacao)_(00001|00087|00101|00215)$/.test(topic);
   const product = syn ? "synapse" : "ranvier";
   const appOrigin = syn ? "https://ctfl-app.vercel.app" : "https://ranvier-seven.vercel.app";
   const prefix = syn ? "SYN-CTFL-" : "RAN-AZ900-";
-  const valid = (syn || ran) && params.get("utm_source") === "linkedin" &&
-    params.get("utm_medium") === "organic_social" &&
-    ["utm_source","utm_medium","utm_campaign","utm_content"].every(k => params.getAll(k).length === 1) &&
-    app === "hub" && location.pathname.endsWith("/q/"+prefix+variant.slice(-5)+"/");
+  const valid = tagged && (syn || ran) && app === "hub" &&
+    location.pathname.endsWith("/q/" + prefix + topic.slice(-5) + "/");
   if (valid) {
-    for (const a of document.querySelectorAll('a[href^="'+appOrigin+'/"]')) {
+    for (const a of document.querySelectorAll('a[href^="' + appOrigin + '/"]')) {
       const destination = new URL(a.href);
-      for (const k of ["utm_source","utm_medium","utm_campaign","utm_content"]) {
-        destination.searchParams.set(k, params.get(k));
-      }
+      if (destination.origin !== appOrigin) continue;
+      for (const k of keys) destination.searchParams.set(k, params.get(k));
       a.href = destination.href;
     }
   }
@@ -102,14 +118,7 @@
       const s = read();
       if (!s || s.erase) return;
       const e = { type, id: uuid(), at: Date.now() };
-      if (app === "hub") {
-        if (valid && (type === "open" || detail.target === product)) e.campaign = variant;
-      } else if (type === "open" && valid && !s.originSet && !s.first) {
-        s.campaign = variant;
-        s.acquired = e.at;
-      }
-      if (type === "open") s.originSet = true;
-      if (s.campaign && e.at - s.acquired < 35 * 86400000) e.campaign = s.campaign;
+      if (valid && (type === "open" || detail.target === product)) e.campaign = variant;
       if (type === "answer") {
         if (!detail.q) return;
         e.q = detail.q;
