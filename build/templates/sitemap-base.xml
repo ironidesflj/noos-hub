@@ -17,4 +17,28 @@
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://noos.study/pt/certificacoes/az-900/</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noos.study/pt/certificacoes/az-900/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://noos.study/en/certifications/az-900/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noos.study/pt/certificacoes/az-900/" />
+  </url>
+  <url>
+    <loc>https://noos.study/pt/certificacoes/ctfl/</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noos.study/pt/certificacoes/ctfl/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://noos.study/en/certifications/ctfl/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noos.study/pt/certificacoes/ctfl/" />
+  </url>
+  <url>
+    <loc>https://noos.study/en/certifications/az-900/</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noos.study/pt/certificacoes/az-900/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://noos.study/en/certifications/az-900/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noos.study/pt/certificacoes/az-900/" />
+  </url>
+  <url>
+    <loc>https://noos.study/en/certifications/ctfl/</loc>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://noos.study/pt/certificacoes/ctfl/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://noos.study/en/certifications/ctfl/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://noos.study/pt/certificacoes/ctfl/" />
+  </url>
 </urlset>

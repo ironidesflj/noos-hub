@@ -6,7 +6,7 @@ Revisão documental: **11/11/2026** · versão do sistema: **2.0.0** (arquitetur
 
 - `noos.study` é o endereço principal. `www.noos.study` redireciona para ele; `noos-hub.vercel.app` é outra URL do mesmo projeto Vercel.
 - Interface PT/EN e páginas estáticas de leitura de questões. O build consome `manifestos/*.jsonl`, valida cada linha pelo Axon `@ironidesflj/axon@0.3.0` (devDependency com pin exato, nada do pacote no output), gera as páginas e atualiza o sitemap.
-- **1.990 questões** no build da F16 (20/12/2026). Ranvier 600 e Synapse 1.390. Zero rejeições, 3.980 páginas PT/EN, 1.990 redirecionamentos sem idioma e 3.982 entradas no sitemap, incluindo as duas páginas iniciais. O idioma da interface não altera o enunciado original.
+- **1.990 questões** no build da F17 (20/12/2026). Ranvier 600 e Synapse 1.390. Zero rejeições, 3.980 páginas PT/EN, 1.990 redirecionamentos sem idioma e 3.986 entradas no sitemap, incluindo as duas páginas iniciais e quatro guias. O idioma da interface não altera o enunciado original.
 - As páginas publicam o gabarito como **texto da alternativa correta** (v12, decisões D1+D3), derivado de `snapshot.answer` (letra A–D **ou** texto, resolvido pelo gerador) e `snapshot.options`; a letra isolada não é publicada. `npm run qa` tem assert de paridade página ↔ manifesto por questão e idioma.
 - **Questões retiradas seguem a política epitáfio (Axon 0.3.0):** página canônica mantida com aviso, sem bloco de gabarito, no sitemap; alias continua resolvendo.
 - **Arquitetura Mielina v3 (2.0.0):** leitura 100% estática com `syncedAt` (UTC) visível; APIs `/api/mielina/*` (GitHub App OAuth + cookie cifrado) para apoio, comentário, proposta/aprovação/restauração; IDs permanentes (`subjectId`/`authorId`); apoio único por conta; allowlist de fontes oficiais; tiers 1–4 com E estrito; curadoria com `contentHash`/`baseVersion` em workflow protegido; sync horário all-or-nothing. Ver `spec-discussao-questao.md` §7 e `discussao/README.md`.
@@ -52,3 +52,6 @@ Página `/q/{ID}/` dual-column (≥1024px), questão sticky à esquerda e discus
 ## Limites
 
 O Hub não guarda progresso nem respostas e não hospeda provas jogáveis. O pacote Axon é dependência de build, sem código no navegador. A URL `vercel.app` não oferece redundância de hospedagem independente. O GitHub Discussions é serviço externo: se estiver offline, a leitura estática e o último dump continuam servindo.
+
+## F17 · Guias de estudo
+As páginas iniciais levam aos guias AZ-900 e CTFL em /pt/certificacoes/ e /en/certifications/ seguidos do código em minúsculas e barra final. Cada guia tem exemplo original, fonte oficial, três questões ativas e acesso ao app. Os enunciados mantêm o idioma do manifesto. A integração contínua valida os destinos contra os manifestos, as canônicas e o sitemap base.
