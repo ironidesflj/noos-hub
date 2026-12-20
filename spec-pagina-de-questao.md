@@ -1,6 +1,6 @@
 # spec-pagina-de-questao
 
-Especificação do hub (noos.study) · estado: **publicada na v10.2 — roteamento 100% estático (plano C)** · **v12 — gabarito por texto + assert de paridade** · **item 6 (Slot Discussão) implementado como A Camada de Mielina v2 (Opção A, sem iframe do giscus)** — conteúdo no ar: **1.031 questões** (RAN 600 + SYN 431), 2.062 páginas canônicas, 1.031 redirects e sitemap com 1.033 entradas (números de `current-state.md`). Transporte automático dos manifestos (F2) implementado.
+Especificação do hub (noos.study) · estado: **publicada na v10.2 — roteamento 100% estático (plano C)** · **v12 — gabarito por texto + assert de paridade** · **item 6 (Slot Discussão) implementado como A Camada de Mielina v2 (Opção A, sem iframe do giscus)** — F16 exige um loc por idioma para cada questão, com referências recíprocas. Totais em `current-state.md`. Transporte automático dos manifestos (F2) implementado.
 
 ## Problema
 
@@ -120,7 +120,7 @@ Todo texto do manifesto é HTML-escapado (o snapshot é texto arbitrário).
   `en/q/{ID}/index.html` a partir de `build/templates/` (PT e EN), gera
   `api/q-data.mjs` (mapa de aliases + corpo do 404 embutido) e escreve
   `sitemap.xml` (base de `build/templates/sitemap-base.xml` + uma entrada
-  por questão, hreflang pt/en/x-default).
+  por questão e idioma da interface, hreflang pt/en/x-default).
 - O gabarito é derivado no build: `snapshot.answer` é a letra canônica
   (A–D) e o texto publicado é `snapshot.options[índice]`. Letra fora de A–D
   ou índice sem alternativa **aborta o build** com id e motivo — o hub

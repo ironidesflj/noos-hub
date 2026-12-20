@@ -5,7 +5,7 @@
 ## Estado atual
 
 - **Synapse** e **Ranvier** estão acessíveis e em constante atualização. Os outros nomes da família estão no horizonte.
-- O Hub publica páginas de leitura para **1.031 questões**: **600 do Ranvier** (DBDEA 300 + AZ-900 300) e **431 do Synapse**, a partir de `manifestos/RAN.jsonl` e `manifestos/SYN.jsonl`.
+- O Hub publica páginas de leitura para **1.990 questões**: **600 do Ranvier** (DBDEA 300 + AZ-900 300) e **1.390 do Synapse**, a partir de `manifestos/RAN.jsonl` e `manifestos/SYN.jsonl`.
 - O Axon (`@ironidesflj/axon@0.3.0`) é usado **apenas no build** para validar os manifestos; o Hub não depende dele no navegador.
 - **A Camada de Mielina v3** (2.0.0): páginas dual-column com matriz de dissecção, síntese consolidada (baseline automática v1 + versões curadas), reputação/identicon em 4 níveis, filtros, ritual “Passei na prova!” e compositor guiado. A discussão é **100% UI nativa** (sem iframe do giscus); o **GitHub Discussions** é o back-end. Leitura estática com snapshot datado; escrita via `/api/mielina/*` (GitHub App OAuth) e sync horário gera `discussao/{PREFIX}.json`.
 - O domínio principal é `noos.study`; `www.noos.study` redireciona para ele. A implantação é feita pela Vercel a partir da branch `main`.
