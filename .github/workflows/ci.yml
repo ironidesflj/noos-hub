@@ -89,6 +89,8 @@ jobs:
       # (incidente A/C) precisa rodar em CI, não só por comando manual.
       - name: QA do gerador — paridade gabarito × options (PT e EN)
         run: npm run qa
+      - name: Guias de certificação e questões ativas
+        run: node --test tests/guides.test.mjs
 
   sdd-lint:
     name: SDD — arquivos canônicos e registro
