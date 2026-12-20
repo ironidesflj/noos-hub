@@ -10,7 +10,7 @@
 //   pt/q/{ID}/index.html + en/q/{ID}/index.html   páginas da questão (pares)
 //   pt/q/{alias}/index.html + en/q/{alias}/…      páginas de redirect (alias)
 //   q/{ID}/index.html + q/{alias}/index.html       redirect sem idioma → PT
-//   sitemap.xml                                    base + uma entrada por questão
+//   sitemap.xml                                    base + uma entrada por questão e idioma
 //
 // Por que páginas de redirect (v10.2): a plataforma rejeitou
 // `handle: filesystem` no build, e sem ele os rewrites aplicam ANTES do
@@ -1084,13 +1084,13 @@ for (const [fromPath, destPath] of redirects) {
   redirectsWritten++;
 }
 
-// ---------- sitemap.xml (base + uma entrada por questão — só canônicas)
+// ---------- sitemap.xml (base + uma entrada por questão e idioma — só canônicas)
 
 const sitemapBase = await readFile(path.join(ROOT, 'build', 'templates', 'sitemap-base.xml'), 'utf8');
-const entries = accepted
+const entries = accepted.flatMap(q => ['pt','en'].map(lang => ({q,lang})))
   .map(
-    (q) => `  <url>
-    <loc>https://noos.study/pt/q/${q.record.id}/</loc>
+    ({q,lang}) => `  <url>
+    <loc>https://noos.study/${lang}/q/${q.record.id}/</loc>
     <xhtml:link rel="alternate" hreflang="pt" href="https://noos.study/pt/q/${q.record.id}/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://noos.study/en/q/${q.record.id}/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://noos.study/pt/q/${q.record.id}/"/>
@@ -1296,8 +1296,8 @@ if (QA) {
 
   // sitemap
   const sitemap = await readFile(path.join(OUT_DIR, 'sitemap.xml'), 'utf8');
-  expect(sitemap.includes('https://noos.study/pt/q/RAN-AZ900-00042/'), 'sitemap: entrada PT da questão');
-  expect(sitemap.includes('https://noos.study/en/q/RAN-AZ900-00042/'), 'sitemap: entrada EN da questão');
+  expect(sitemap.split('<loc>https://noos.study/pt/q/RAN-AZ900-00042/</loc>').length === 2, 'sitemap: entrada PT da questão');
+  expect(sitemap.split('<loc>https://noos.study/en/q/RAN-AZ900-00042/</loc>').length === 2, 'sitemap: entrada EN da questão');
   expect(
     sitemap.includes('https://noos.study/pt/q/RAN-AZ900-00044/'),
     'sitemap: questão retirada continua citável',
