@@ -75,6 +75,9 @@ jobs:
           node --test scripts/sync-discussao.test.mjs
           node --test tests/*.test.mjs
 
+      - name: Central de links sem barra no servidor estático
+        run: python3 -B scripts/links-static.py
+
       - name: Gerar páginas de questões e sitemap
         run: |
           npm ci
