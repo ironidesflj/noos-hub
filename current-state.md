@@ -2,6 +2,10 @@
 
 Revisão documental: **11/11/2026** · versão do sistema: **2.0.0** (arquitetura definitiva da Mielina).
 
+## Em validação
+
+- [F21.1 · Central de links](docs/links.md) em `/links/`. O destaque depende do seletor público do Cortex. Os cinco links permanentes funcionam sem o seletor. Validação de produção pendente.
+
 ## Publicado no Hub
 
 - `noos.study` é o endereço principal. `www.noos.study` redireciona para ele; `noos-hub.vercel.app` é outra URL do mesmo projeto Vercel.

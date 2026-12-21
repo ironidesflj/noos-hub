@@ -48,19 +48,52 @@
       a.href = destination.href;
     }
   }
+  const links = app === "hub" && /^\/links(?:\/index(?:\.html)?)?\/?$/.test(location.pathname);
+  // Fail closed for this Hub tab, including navigation away from /links.
+  // Store only a denial flag. The in-memory latch also works without storage.
+  const pauseKey = key + ".paused";
+  let paused = false;
+  function suspend() {
+    if (app !== "hub") return;
+    paused = true;
+    try { sessionStorage.setItem(pauseKey, "1"); } catch {}
+    renderPreference(null);
+  }
+  function blocked() {
+    if (app !== "hub") return false;
+    if (!paused) {
+      try { paused = typeof sessionStorage !== "undefined" && sessionStorage.getItem(pauseKey) === "1"; }
+      catch { paused = true; }
+    }
+    return paused;
+  }
   const read = () => {
+    if (blocked()) return undefined;
     try {
-      return JSON.parse(localStorage.getItem(key) || "null");
+      const raw = localStorage.getItem(key);
+      if (raw === null) return null;
+      let state;
+      try { state = JSON.parse(raw); } catch { return undefined; }
+      if (links && (!state || typeof state.installation !== "string" ||
+          !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(state.installation) ||
+          !Array.isArray(state.events) || state.events.length > 50 ||
+          !state.events.every(event => event && typeof event.id === "string" &&
+            Number.isFinite(event.at) && typeof event.type === "string") ||
+          (state.erase !== undefined && typeof state.erase !== "boolean"))) return undefined;
+      return state;
     } catch {
-      return null;
+      suspend();
+      return undefined;
     }
   };
   const save = (x) => {
+    if (blocked()) return false;
     try {
       if (x) localStorage.setItem(key, JSON.stringify(x));
       else localStorage.removeItem(key);
       return true;
     } catch {
+      suspend();
       return false;
     }
   };
@@ -69,7 +102,7 @@
     timer;
   async function flush() {
     const s = read();
-    if (!s || busy || !navigator.onLine) return;
+    if (!s || busy || !navigator.onLine || (links && !s.erase)) return;
     const events = s.events.filter((e) => Date.now() - e.at < 86340000);
     if (!events.length && !s.erase) return;
     busy = true;
@@ -103,7 +136,7 @@
     } finally {
       busy = false;
       const next = read();
-      if (next && (next.erase || next.events.length)) schedule(60000);
+      if (next && (next.erase || (!links && next.events.length))) schedule(60000);
     }
   }
   function schedule(delay) {
@@ -143,9 +176,21 @@
     }
   }
   function display() {
-    const s = read();
+    renderPreference(read());
+  }
+  function renderPreference(s) {
     for (const btn of document.querySelectorAll("[data-noos-metrics]")) {
       const pt = btn.lang === "pt";
+      if (blocked()) {
+        btn.disabled = true;
+        btn.setAttribute("aria-pressed", "false");
+        btn.textContent = pt ? "Métricas suspensas nesta aba" : "Metrics paused in this tab";
+        const notice = links && document.getElementById("notice");
+        if (notice) notice.textContent = pt
+          ? "Falha no armazenamento. A preferência salva pode não ter mudado. Confira em outra aba."
+          : "Storage failed. Your saved preference may be unchanged. Check in another tab.";
+        continue;
+      }
       btn.textContent = s?.erase
         ? pt
           ? "Exclusão pendente · tentar novamente"
@@ -160,11 +205,35 @@
       btn.setAttribute("aria-pressed", String(!!s && !s.erase));
     }
   }
+  // The links page reuses Hub consent, never queues visits or identified clicks.
+  if (links) {
+    window.noosLinksConsent = () => {
+      const state = read();
+      return !!state && !state.erase;
+    };
+    const button = document.querySelector("[data-noos-metrics]");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const state = read();
+      if (state === undefined || (state === null && button.getAttribute?.("aria-pressed") === "true")) return suspend();
+      const ok = save(state ? {installation: state.installation, events: [], erase: true}
+                            : {installation: uuid(), events: []});
+      if (!ok) return;
+      document.getElementById("notice").textContent = "";
+      display();
+      if (state) void flush(); // Explicit deletion only, via the existing Hub endpoint.
+    });
+    window.addEventListener("storage", display);
+    window.addEventListener("pageshow", display);
+    display();
+    return;
+  }
   window.addEventListener("noos:metrics", (e) => track(e.detail.type, e.detail));
   document.addEventListener("click", (event) => {
     const btn = event.target.closest?.("[data-noos-metrics]");
     if (btn) {
       const s = read();
+      if (app === "hub" && s === undefined) return suspend();
       if (s) {
         save({ installation: s.installation, events: [], erase: true });
         void flush();

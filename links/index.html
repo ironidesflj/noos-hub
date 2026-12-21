@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://cortex.noos.study/links/featured https://cortex.noos.study/links/click https://cortex.noos.study/events; base-uri 'none'; form-action 'none'">
+  <title>Noos · Links de estudo</title>
+  <meta name="description" content="Pratique para CTFL e AZ-900 com Synapse e Ranvier ou comece pelos guias de certificação da Noos.">
+  <link rel="canonical" href="https://noos.study/links/">
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/noos-tokens.css">
+  <link rel="stylesheet" href="/links/links.css">
+  <script defer src="/links/links.js"></script>
+  <script defer src="/js/noos-metrics.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/assets/noos-mark.svg" width="54" height="54" alt="">Noos</div>
+  <nav aria-label="Idioma / Language"><a href="?lang=pt" lang="pt" aria-current="true">PT</a><a href="?lang=en" lang="en">EN</a></nav>
+</header>
+<main>
+  <h1 data-en="What will you study today?">O que você vai estudar hoje?</h1>
+  <div id="featured" aria-live="polite">
+    <div class="feature">
+      <span class="eyebrow" data-en="CTFL and AZ-900">CTFL e AZ-900</span>
+      <strong data-en="Study at your own pace">Estude no seu ritmo</strong>
+      <span class="note" data-en="No account needed">Sem cadastro</span>
+    </div>
+  </div>
+  <section>
+    <h2 data-en="Practice in the apps">Pratique nos apps</h2>
+    <div class="apps">
+      <a href="https://ctfl-app.vercel.app/" data-key="synapse">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 14 25 8 39 24 24 39 10 14 39 24M25 8l-1 31"/><circle cx="10" cy="14" r="4"/><circle cx="25" cy="8" r="3"/><circle cx="39" cy="24" r="4"/><circle cx="24" cy="39" r="3"/></svg>
+        <span><strong>Synapse</strong><small data-en="Software testing · ISTQB">Teste de software · ISTQB</small></span>
+      </a>
+      <a href="https://ranvier-seven.vercel.app/#/" data-key="ranvier">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="m4 24 20-11 20 11-20 11zM4 31l20 11 20-11M4 17 24 6l20 11"/></svg>
+        <span><strong>Ranvier</strong><small data-en="Cloud computing · Azure">Computação em nuvem · Azure</small></span>
+      </a>
+    </div>
+  </section>
+  <section>
+    <h2 data-en="Certification guides">Guias de certificação</h2>
+    <div class="guides">
+      <a href="/pt/certificacoes/ctfl/" data-path="/en/certifications/ctfl/" data-key="ctfl"><b>CTFL</b>Certified Tester Foundation Level</a>
+      <a href="/pt/certificacoes/az-900/" data-path="/en/certifications/az-900/" data-key="az900"><b>AZ-900</b>Microsoft Azure Fundamentals</a>
+    </div>
+  </section>
+  <a class="home" href="/pt/" data-path="/en/" data-key="home" data-en="About Noos">Conheça a Noos</a>
+</main>
+<footer>
+  <details>
+    <summary data-en="Privacy and optional metrics">Privacidade e métricas opcionais</summary>
+    <p data-en="With your permission, this page counts clicks by destination without sending IDs. Elsewhere on the Hub, Cortex records visits and app clicks for up to 35 days using a random browser ID. Turning metrics off requests deletion of those records. Aggregate counts remain.">Se você aceitar, esta página conta cliques por destino sem enviar identificadores. No restante do Hub, o Cortex registra visitas e cliques para os apps por até 35 dias com um código aleatório do navegador. Desativar solicita a exclusão desses registros. As contagens agregadas permanecem.</p>
+    <button hidden type="button" lang="pt" data-noos-metrics>Ativar métricas opcionais</button>
+    <p role="status" id="notice"></p>
+    <noscript>Sem JavaScript, esta página não envia cliques.</noscript>
+  </details>
+  <small>v2.0.0</small>
+</footer>
+</body>
+</html>
