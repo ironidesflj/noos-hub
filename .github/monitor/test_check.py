@@ -13,9 +13,13 @@ class TestMonitor(unittest.TestCase):
     def test_retired_and_alias(self):
         ids = manifest('{"id":"SYN-NEW-00001","retired":true,"aliases":["OLD"]}', 'SYN')
         base = {HUB+"pt/"}
-        actual = locations(xml(HUB+"pt/", HUB+"pt/q/SYN-NEW-00001/"))
-        self.assertEqual(validate(base, ids, actual), 2)
-        for wrong in [base, base | {HUB+"pt/q/OLD/"}, actual | {HUB+"extra"}]:
+        actual = locations(xml(HUB+"pt/", HUB+"pt/q/SYN-NEW-00001/",
+                               HUB+"en/q/SYN-NEW-00001/"))
+        self.assertEqual(validate(base, ids, actual), 3)
+        for wrong in [base, actual - {HUB+"en/q/SYN-NEW-00001/"},
+                      actual - {HUB+"pt/q/SYN-NEW-00001/"},
+                      actual | {HUB+"pt/q/OLD/"}, actual | {HUB+"extra"},
+                      actual | {HUB+"fr/q/SYN-NEW-00001/"}]:
             with self.assertRaises(ValueError):
                 validate(base, ids, wrong)
 
@@ -31,7 +35,8 @@ class TestMonitor(unittest.TestCase):
             if url.endswith('base.xml'):
                 return xml(HUB+'pt/')
             if url.endswith('sitemap.xml'):
-                return xml(HUB+'pt/', HUB+'pt/q/SYN-X-00001/', HUB+'pt/q/RAN-X-00001/')
+                return xml(HUB+'pt/', HUB+'pt/q/SYN-X-00001/', HUB+'pt/q/RAN-X-00001/',
+                           HUB+'en/q/SYN-X-00001/', HUB+'en/q/RAN-X-00001/')
             if url.endswith('.jsonl'):
                 if url.startswith(SYN):
                     return '{"id":"SYN-X-00001"}\n{"id":"SYN-X-00002"}'

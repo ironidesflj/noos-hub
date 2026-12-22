@@ -55,7 +55,9 @@ def locations(data):
 
 
 def validate(base, ids, actual):
-    expected = base | {HUB + "pt/q/" + key + "/" for key in ids}
+    expected = base | {
+        f"{HUB}{lang}/q/{key}/" for key in ids for lang in ("pt", "en")
+    }
     if actual != expected:
         raise ValueError(f"sitemap: {len(expected-actual)} ausentes, "
                          f"{len(actual-expected)} inesperadas")
