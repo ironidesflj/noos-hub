@@ -30,5 +30,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/ctfl-video",
+      "destination": "https://noos.study/pt/q/SYN-CTFL-00001/?utm_source=youtube&utm_medium=video&utm_campaign=ctfl_fundamentos&utm_content=v2_video_explicacao_ctfl_00001",
+      "permanent": false
+    }
   ]
 }
